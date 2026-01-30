@@ -35,7 +35,7 @@ export class MongoStorage implements IStorage {
 
     // Map filters to MongoDB query object
     if (filters.endYear) query.endYear = filters.endYear;
-    if (filters.topic) query.topic = filters.topic;
+    if (filters.topic) query.topics = filters.topic;
     if (filters.sector) query.sector = filters.sector;
     if (filters.region) query.region = filters.region;
     if (filters.pest) query.pest = filters.pest;
@@ -52,7 +52,11 @@ export class MongoStorage implements IStorage {
 
     const results = await mongoQuery.lean();
     // Map _id to id to maintain frontend compatibility
-    return results.map(r => ({ ...r, id: r._id.toString() })) as unknown as DataPoint[];
+    return results.map(r => ({
+      ...r,
+      id: r._id.toString(),
+      topic: (r as any).topics
+     })) as unknown as DataPoint[];
   }
 
 async getFilterOptions(): Promise<Awaited<ReturnType<IStorage['getFilterOptions']>>> {
@@ -67,7 +71,7 @@ async getFilterOptions(): Promise<Awaited<ReturnType<IStorage['getFilterOptions'
 
   const [endYears, topic, sectors, regions, pests, sources, countries, cities] = await Promise.all([
     getDistinct("endYear"),
-    getDistinct("topic"),
+    getDistinct("topics"),
     getDistinct("sector"),
     getDistinct("region"),
     getDistinct("pest"),
